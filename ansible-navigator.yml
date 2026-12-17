@@ -1,0 +1,23 @@
+---
+ansible-navigator:
+  ansible:
+    inventories:
+      - inventory/example.yml
+
+  execution-environment:
+    enabled: true
+    image: pqc-ee:latest
+    pull:
+      policy: missing
+    volume-mounts:
+      - src: /tmp/pqc-reports
+        dest: /tmp/pqc-reports
+        options: z
+
+  mode: stdout
+
+  logging:
+    level: warning
+
+  playbook-artifact:
+    enable: false
