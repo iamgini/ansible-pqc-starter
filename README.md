@@ -8,15 +8,24 @@ This repo is a thin wrapper. All discovery and remediation logic lives upstream 
 
 - Ready-to-run playbooks with safe defaults
 - Inventory templates with the group conventions the profiles expect
-- An execution environment spec for AAP Controller
+- An execution environment spec (build once, run anywhere)
+- An `ansible-navigator.yml` for local EE-based execution
 - A step-by-step runbook
 
 ## Prerequisites
 
-- Ansible 2.16+
-- SSH access with `become` on managed nodes (RHEL 8/9/10)
-- `ansible-galaxy` (bundled with Ansible)
-- `ansible-builder` 3.x (only needed to build the EE for Controller)
+| Tool | Purpose |
+|------|---------|
+| `ansible-builder` 3.x | Build the execution environment |
+| `ansible-navigator` | Run playbooks inside the EE locally |
+| `podman` or `docker` | Container runtime for the EE |
+| SSH access with `become` | Required on all managed RHEL nodes |
+
+Install the Python tools:
+
+```bash
+pip install ansible-builder ansible-navigator
+```
 
 ## Quick start
 
@@ -24,17 +33,19 @@ This repo is a thin wrapper. All discovery and remediation logic lives upstream 
 git clone https://github.com/iamgini/ansible-pqc-starter.git
 cd ansible-pqc-starter
 
-# Install the upstream collection locally
-ansible-galaxy collection install -r collections/requirements.yml -p ./collections
+# 1. Build the execution environment (once)
+ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
 
-# Copy and edit the example inventory
+# 2. Copy and edit the example inventory
 cp inventory/example.yml inventory/hosts.yml
 
-# Run a read-only discovery scan
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
+# 3. Run a read-only discovery scan inside the EE
+ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.yml
 ```
 
 The scan writes one CycloneDX CBOM per host and an HTML fleet report under `/tmp/pqc-reports/`.
+The `ansible-navigator.yml` mounts that path into the container so reports are available on
+the host after the run.
 
 ## Playbooks
 
@@ -88,10 +99,34 @@ gets `not_applicable` for that profile automatically.
 
 See `inventory/example.yml` for the full template.
 
-## Execution environment (AAP Controller)
+## Execution environment
+
+The EE bakes `pqc.ansible` and `ansible.posix` into a container image so there is nothing
+to install on managed nodes and no collection path to manage.
+
+### Build
 
 ```bash
 ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
+```
+
+### Run locally with ansible-navigator
+
+`ansible-navigator.yml` configures navigator to use `pqc-ee:latest` automatically:
+
+```bash
+ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.yml
+```
+
+Override the EE image at runtime:
+
+```bash
+ansible-navigator run playbooks/01-discover.yml --eei my-registry/pqc-ee:1.0.0
+```
+
+### Deploy to AAP Controller
+
+```bash
 podman push pqc-ee:latest <your-registry>/pqc-ee:latest
 ```
 

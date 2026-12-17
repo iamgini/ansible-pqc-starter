@@ -60,20 +60,32 @@ The upstream README is the authoritative reference for all variables, roles, and
 
 Future custom roles for the above go in `roles/`.
 
-## EE build
+## EE-based execution (preferred)
 
+Build once:
 ```bash
 ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
 ```
 
-The EE installs `pqc.ansible` from GitHub main at build time.
-Optional collections (`community.hashi_vault`, `community.crypto`, `community.general`) are
-commented out in `ee/requirements.yml`. Uncomment the rows you need.
+Run with ansible-navigator (picks up `ansible-navigator.yml` automatically):
+```bash
+ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.yml
+```
 
-## Collection install (local dev)
+The EE installs `pqc.ansible` from GitHub main at build time.
+`ansible-navigator.yml` mounts `/tmp/pqc-reports` from the host into the container so
+report files survive after the run.
+
+Optional collections (`community.hashi_vault`, `community.crypto`, `community.general`) are
+commented out in `ee/requirements.yml`. Uncomment the rows you need and rebuild the EE.
+
+## Collection install (local fallback, no EE)
+
+Only needed when running with `ansible-playbook` directly instead of `ansible-navigator`:
 
 ```bash
 ansible-galaxy collection install -r collections/requirements.yml -p ./collections
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
 ```
 
 `ansible.cfg` sets `collections_path = ./collections:~/.ansible/collections` so Ansible
