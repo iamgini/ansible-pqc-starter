@@ -129,7 +129,49 @@ ansible-playbook playbooks/04-drift.yml -i inventory/hosts.ini \
 
 The job fails if verdict, policy, SSH KEX, or a classical algorithm drifted between the two runs.
 
-## 8. Build the execution environment (for AAP Controller)
+## 8. Report persistence on AAP Controller
+
+When a job runs on AAP Controller the execution environment container is destroyed when the
+job ends. The `/tmp/pqc-reports` directory is gone with it. You must set `pqc_report_host`
+before submitting jobs to Controller, or all evidence is lost.
+
+**How it works:**
+
+The `report_server` role (called by `discover_and_qualify` when `pqc_report_host` is set)
+installs nginx on the designated host, copies every CBOM and the HTML fleet report to it,
+and serves them on port 8080. That host must be reachable via SSH from the Controller
+execution nodes and must be in your inventory.
+
+**Setup steps:**
+
+1. Add a persistent host to your inventory under `[report_hosts]`:
+
+```ini
+[report_hosts]
+report01.example.com
+```
+
+2. Set the variable in `inventory/group_vars/all.yml` or as a job template extra var:
+
+```yaml
+pqc_report_host: report01.example.com
+```
+
+3. Run discovery as normal. After the job completes, open:
+
+```
+http://report01.example.com:8080/
+```
+
+4. For subsequent runs, reports accumulate on the report host. The HTML fleet report is
+   overwritten each run; CBOMs are written per-host and per-run timestamp so old ones
+   are not removed.
+
+**Local runs (ansible-navigator):** the `ansible-navigator.yml` volume mount
+(`/tmp/pqc-reports:/tmp/pqc-reports`) keeps reports on your workstation after the
+container exits, so `pqc_report_host` is optional locally.
+
+## 9. Build the execution environment (for AAP Controller)
 
 ```bash
 ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3

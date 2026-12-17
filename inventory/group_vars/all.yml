@@ -3,12 +3,17 @@
 # Override any of these at runtime with -e <var>=<value>.
 
 # Directory where CBOMs, profile decisions, and the fleet report are written.
-# On AAP Controller this is on the execution node and is removed when the job ends.
-# Set pqc_report_host to a real hostname to persist the report via nginx.
+# Local runs (ansible-navigator): the ansible-navigator.yml volume mount makes this
+# path accessible on the host after the container exits.
+# AAP Controller runs: the EE container is destroyed when the job ends and this
+# directory is lost. You MUST set pqc_report_host (see below) to persist evidence.
 pqc_report_dir: /tmp/pqc-reports
 
-# Leave empty to keep the report on the controller only.
-# Set to an inventory hostname to publish the report on that host (port 8080).
+# REQUIRED for AAP Controller runs. Leave empty only for local ansible-navigator runs.
+# Set to an inventory hostname of a persistent report server. The collection will
+# transfer all CBOMs and the HTML fleet report to that host and serve them on port 8080
+# via the report_server role (nginx). Without this, reports are lost when the job ends.
+# Example: pqc_report_host: report01.example.com
 pqc_report_host: ""
 
 # Framework profiles to evaluate. Any subset of:
