@@ -26,10 +26,10 @@ The collection installs into `./collections/ansible_collections/pqc/ansible/`.
 Copy the example inventory and edit it:
 
 ```bash
-cp inventory/example.yml inventory/hosts.yml
+cp inventory/example.ini inventory/hosts.ini
 ```
 
-Edit `inventory/hosts.yml`:
+Edit `inventory/hosts.ini`:
 - Add your actual hostnames under `rhel_hosts`
 - Assign hosts to scoped groups (`high-impact`, `finance`, `cardholder`, etc.) as appropriate
 - Set `pqc_report_host` if you want a persistent report server
@@ -39,7 +39,7 @@ Review `inventory/group_vars/all.yml` for all defaults. Override at runtime with
 ## 3. Run discovery (read-only)
 
 ```bash
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.ini
 ```
 
 This scan never changes the host. It produces:
@@ -49,20 +49,20 @@ This scan never changes the host. It produces:
 To evaluate against a future milestone:
 
 ```bash
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml -e pqc_as_of=2036-01-01
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.ini -e pqc_as_of=2036-01-01
 ```
 
 To publish the report on a persistent host (nginx on port 8080):
 
 ```bash
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml \
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.ini \
   -e pqc_report_host=report01.example.com
 ```
 
 ## 4. Run the remediation assessment (read-only)
 
 ```bash
-ansible-playbook playbooks/02-assess.yml -i inventory/hosts.yml
+ansible-playbook playbooks/02-assess.yml -i inventory/hosts.ini
 ```
 
 Writes `/tmp/pqc-reports/remediation/<hostname>.json` for each host. Each file lists:
@@ -75,17 +75,17 @@ Review these files before proceeding to remediation.
 
 ```bash
 # Dry-run (default): assess only, no changes written
-ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.yml
+ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.ini
 
 # Apply after reviewing the dry-run
-ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.yml \
+ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.ini \
   -e pqc_safe_dry_run=false
 ```
 
 To target a different profile:
 
 ```bash
-ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.yml \
+ansible-playbook playbooks/03-remediate.yml -i inventory/hosts.ini \
   -e pqc_remediate_profile=bsi-tr-02102-1 \
   -e pqc_safe_dry_run=false
 ```
@@ -106,7 +106,7 @@ A failed validation removes the drop-in automatically.
 After applying remediation, re-run discovery to confirm the verdict improved:
 
 ```bash
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.ini
 ```
 
 The new CBOM is the proof the change took effect.
@@ -120,9 +120,9 @@ cp -r /tmp/pqc-reports /tmp/pqc-reports-baseline
 
 # ... make changes ...
 
-ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.ini
 
-ansible-playbook playbooks/04-drift.yml -i inventory/hosts.yml \
+ansible-playbook playbooks/04-drift.yml -i inventory/hosts.ini \
   -e pqc_baseline_dir=/tmp/pqc-reports-baseline \
   -e pqc_current_dir=/tmp/pqc-reports
 ```

@@ -2,7 +2,7 @@
 ansible-navigator:
   ansible:
     inventories:
-      - inventory/example.yml
+      - inventory/example.ini
 
   execution-environment:
     enabled: true

@@ -37,10 +37,10 @@ cd ansible-pqc-starter
 ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
 
 # 2. Copy and edit the example inventory
-cp inventory/example.yml inventory/hosts.yml
+cp inventory/example.ini inventory/hosts.ini
 
 # 3. Run a read-only discovery scan inside the EE
-ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.yml
+ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.ini
 ```
 
 The scan writes one CycloneDX CBOM per host and an HTML fleet report under `/tmp/pqc-reports/`.
@@ -97,7 +97,7 @@ gets `not_applicable` for that profile automatically.
 | `cnsa-2.0` | all hosts |
 | `pci-dss-12.3.3` | `cardholder` or `pci` |
 
-See `inventory/example.yml` for the full template.
+See `inventory/example.ini` for the full template.
 
 ## Execution environment
 
@@ -115,7 +115,7 @@ ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
 `ansible-navigator.yml` configures navigator to use `pqc-ee:latest` automatically:
 
 ```bash
-ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.yml
+ansible-navigator run playbooks/01-discover.yml -i inventory/hosts.ini
 ```
 
 Override the EE image at runtime:
