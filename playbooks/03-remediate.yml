@@ -1,0 +1,23 @@
+---
+# PQC remediation (framework-driven, additive)
+#
+# Applies the safe remediation for one framework profile.
+# Classical algorithms are NOT removed. The change is additive.
+#
+# pqc_safe_dry_run is true by default (set in group_vars/all.yml).
+# Review the dry-run output, then rerun with -e pqc_safe_dry_run=false to apply.
+#
+# SSH and nginx changes are validated (sshd -t / nginx -t) before being kept.
+# A failed validation removes the drop-in automatically.
+#
+# Key variables:
+#   pqc_remediate_profile  one of: nist-ir-8547, nist-ir-8547-high-impact,
+#                          bsi-tr-02102-1, eu-pqc-high-risk, cnsa-2.0, pci-dss-12.3.3
+#   pqc_safe_dry_run       true = assess only, false = apply changes
+#
+# Examples:
+#   ansible-playbook playbooks/03-remediate.yml
+#   ansible-playbook playbooks/03-remediate.yml -e pqc_safe_dry_run=false
+#   ansible-playbook playbooks/03-remediate.yml -e pqc_remediate_profile=bsi-tr-02102-1
+
+- ansible.builtin.import_playbook: pqc.ansible.remediate_framework

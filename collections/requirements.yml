@@ -1,0 +1,9 @@
+---
+collections:
+  - name: pqc.ansible
+    source: https://github.com/ansible-tmm/pqc.ansible.git
+    type: git
+    version: main
+
+  - name: ansible.posix
+    version: ">=1.5.0"

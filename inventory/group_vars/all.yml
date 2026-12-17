@@ -1,0 +1,49 @@
+---
+# Default variables for all pqc.ansible runs.
+# Override any of these at runtime with -e <var>=<value>.
+
+# Directory where CBOMs, profile decisions, and the fleet report are written.
+# On AAP Controller this is on the execution node and is removed when the job ends.
+# Set pqc_report_host to a real hostname to persist the report via nginx.
+pqc_report_dir: /tmp/pqc-reports
+
+# Leave empty to keep the report on the controller only.
+# Set to an inventory hostname to publish the report on that host (port 8080).
+pqc_report_host: ""
+
+# Framework profiles to evaluate. Any subset of:
+#   nist-ir-8547, nist-ir-8547-high-impact, bsi-tr-02102-1,
+#   eu-pqc-high-risk, cnsa-2.0, pci-dss-12.3.3
+pqc_profiles:
+  - nist-ir-8547
+  - bsi-tr-02102-1
+  - pci-dss-12.3.3
+
+# Write a per-host remediation assessment JSON alongside the CBOM.
+# Lists roles to run (deploy) vs assets that stay manual.
+pqc_write_asset_report: false
+
+# Collect nginx certificate details (requires community.crypto).
+# Keep false unless community.crypto is in your EE.
+pqc_collect_nginx_certs: false
+
+# Skip NSS or Java trust store collection if not needed.
+pqc_collect_nss_certs: true
+pqc_collect_java_certs: true
+
+# Dry-run for all remediation roles.
+# Set to false only after reviewing the dry-run output.
+pqc_safe_dry_run: true
+
+# Profile to target in the remediate playbook (03-remediate.yml).
+# One of: nist-ir-8547, nist-ir-8547-high-impact, bsi-tr-02102-1,
+#         eu-pqc-high-risk, cnsa-2.0, pci-dss-12.3.3
+pqc_remediate_profile: nist-ir-8547
+
+# Allow applying the PQ subpolicy on FIPS-enabled hosts.
+# This is NOT a FIPS 140 validation claim. Set true only after a reviewed change.
+remediate_crypto_allow_fips: false
+
+# Point-in-time date for profile milestone evaluation (ISO 8601).
+# Leave empty to use the timestamp inside each CBOM.
+pqc_as_of: ""

@@ -1,0 +1,23 @@
+---
+# PQC posture drift detection
+#
+# Compares two report directories and fails the job if any of the following
+# drifted between runs:
+#   - host verdict (allow -> deprecated -> deny)
+#   - active crypto-policy name
+#   - first SSH key exchange algorithm
+#   - a new classical public-key algorithm appeared
+#
+# Run 01-discover.yml to produce the baseline, then again after a change.
+# Point this playbook at both directories to confirm improvement or catch drift.
+#
+# Key variables:
+#   pqc_baseline_dir  path to the earlier report directory
+#   pqc_current_dir   path to the newer report directory
+#
+# Example:
+#   ansible-playbook playbooks/04-drift.yml \
+#     -e pqc_baseline_dir=/tmp/pqc-reports-before \
+#     -e pqc_current_dir=/tmp/pqc-reports-after
+
+- ansible.builtin.import_playbook: pqc.ansible.compare_posture

@@ -1,0 +1,37 @@
+# Ansible
+*.retry
+.ansible/
+collections/ansible_collections/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Logs and reports
+*.log
+/reports/
+
+# Environment
+.env
+.env.*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit these
+*vault_pass*
+*vault-pass*
+*.vault

@@ -1,0 +1,121 @@
+# ansible-pqc-starter
+
+An opinionated AAP project starter for Post-Quantum Cryptography (PQC) readiness using
+the [`pqc.ansible`](https://github.com/ansible-tmm/pqc.ansible) community collection.
+
+This repo is a thin wrapper. All discovery and remediation logic lives upstream in
+`pqc.ansible`. This project adds:
+
+- Ready-to-run playbooks with safe defaults
+- Inventory templates with the group conventions the profiles expect
+- An execution environment spec for AAP Controller
+- A step-by-step runbook
+
+## Prerequisites
+
+- Ansible 2.16+
+- SSH access with `become` on managed nodes (RHEL 8/9/10)
+- `ansible-galaxy` (bundled with Ansible)
+- `ansible-builder` 3.x (only needed to build the EE for Controller)
+
+## Quick start
+
+```bash
+git clone https://github.com/iamgini/ansible-pqc-starter.git
+cd ansible-pqc-starter
+
+# Install the upstream collection locally
+ansible-galaxy collection install -r collections/requirements.yml -p ./collections
+
+# Copy and edit the example inventory
+cp inventory/example.yml inventory/hosts.yml
+
+# Run a read-only discovery scan
+ansible-playbook playbooks/01-discover.yml -i inventory/hosts.yml
+```
+
+The scan writes one CycloneDX CBOM per host and an HTML fleet report under `/tmp/pqc-reports/`.
+
+## Playbooks
+
+| Playbook | What it does |
+|----------|-------------|
+| `01-discover.yml` | Read-only snapshot, one CBOM per host, HTML/JSON fleet report with framework verdicts |
+| `02-assess.yml` | Read-only snapshot, per-host JSON split of automatable vs manual remediation items |
+| `03-remediate.yml` | Framework-driven additive remediation (dry-run on by default) |
+| `04-drift.yml` | Compare two report directories, fail on posture drift |
+
+All playbooks are single-line `import_playbook` wrappers. No logic is duplicated from upstream.
+
+## Recommended order
+
+```
+01-discover  ->  02-assess  ->  review  ->  03-remediate (dry-run)  ->  03-remediate (apply)  ->  01-discover (confirm)
+```
+
+For ongoing posture management, schedule `01-discover` on a recurring basis and use
+`04-drift` to detect and alert on regressions.
+
+## Key variables
+
+Set in `inventory/group_vars/all.yml`. Override at runtime with `-e`.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `pqc_profiles` | `[nist-ir-8547, bsi-tr-02102-1, pci-dss-12.3.3]` | Framework profiles to evaluate |
+| `pqc_report_dir` | `/tmp/pqc-reports` | Where CBOMs and the fleet report are written |
+| `pqc_report_host` | `""` | Inventory hostname to publish the report (nginx port 8080). Empty = controller only |
+| `pqc_remediate_profile` | `nist-ir-8547` | Profile to target in `03-remediate.yml` |
+| `pqc_safe_dry_run` | `true` | `false` to apply remediation changes |
+| `pqc_write_asset_report` | `false` | Also write per-host remediation assessment JSON in `01-discover.yml` |
+| `pqc_as_of` | `""` | ISO date for milestone evaluation. Empty = use the timestamp in each CBOM |
+| `pqc_collect_nginx_certs` | `false` | Collect nginx certificate details (requires `community.crypto`) |
+| `remediate_crypto_allow_fips` | `false` | Allow applying `:PQ` subpolicy on FIPS hosts |
+
+## Inventory group conventions
+
+Profile scoping is controlled entirely by inventory groups. A host in no scoped group
+gets `not_applicable` for that profile automatically.
+
+| Profile | Required group |
+|---------|---------------|
+| `nist-ir-8547` | all hosts |
+| `nist-ir-8547-high-impact` | `high-impact` or `hva` |
+| `bsi-tr-02102-1` | all hosts |
+| `eu-pqc-high-risk` | `finance` or `critical-infrastructure` |
+| `cnsa-2.0` | all hosts |
+| `pci-dss-12.3.3` | `cardholder` or `pci` |
+
+See `inventory/example.yml` for the full template.
+
+## Execution environment (AAP Controller)
+
+```bash
+ansible-builder build -f ee/execution-environment.yml -t pqc-ee:latest -v3
+podman push pqc-ee:latest <your-registry>/pqc-ee:latest
+```
+
+Add `pqc-ee` as an execution environment in Controller and assign it to the job templates
+that run these playbooks.
+
+Important: on AAP Controller, `/tmp/pqc-reports` is on the execution node and is removed
+when the job ends. Set `pqc_report_host` to a persistent host to keep the report after the
+job completes.
+
+## Extending with custom roles
+
+The `roles/` directory is a placeholder for future custom roles not yet in `pqc.ansible`,
+such as JBoss EAP, JWS, JBCS Apache httpd, database, or network device discovery and
+remediation. See the upstream
+[open issues](https://github.com/ansible-tmm/pqc.ansible/issues) for the roadmap.
+
+## Upstream collection
+
+[ansible-tmm/pqc.ansible](https://github.com/ansible-tmm/pqc.ansible)
+
+> The upstream collection is a community demo and PoC. It is not a supported product.
+> Validate all content before use in production environments.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

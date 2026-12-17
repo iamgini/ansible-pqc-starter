@@ -1,0 +1,22 @@
+---
+# PQC discovery and qualification
+#
+# Runs a read-only cryptographic posture snapshot across all managed nodes,
+# writes one CycloneDX CBOM per host, scores each CBOM against the configured
+# framework profiles, and produces an HTML + JSON fleet report.
+#
+# The host is never changed by this playbook.
+#
+# Key variables (set in group_vars/all.yml or override with -e):
+#   pqc_profiles        list of profiles to evaluate
+#   pqc_report_dir      where CBOMs and the report are written
+#   pqc_report_host     inventory hostname to publish the report (optional)
+#   pqc_write_asset_report  also write per-host remediation assessment JSON
+#   pqc_as_of           ISO date for milestone evaluation (empty = CBOM timestamp)
+#
+# Examples:
+#   ansible-playbook playbooks/01-discover.yml
+#   ansible-playbook playbooks/01-discover.yml -e pqc_report_host=report01.example.com
+#   ansible-playbook playbooks/01-discover.yml -e pqc_as_of=2036-01-01
+
+- ansible.builtin.import_playbook: pqc.ansible.discover_and_qualify

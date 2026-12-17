@@ -1,0 +1,19 @@
+---
+# PQC remediation readiness assessment
+#
+# Runs a read-only snapshot and writes a per-host JSON that splits findings into:
+#   deploy  - roles that can be run now (remediate_crypto_policy, remediate_nginx_tls,
+#             remediate_sshd)
+#   manual  - assets that require a PQC CA or vendor action (service certificates,
+#             private keys, IdM, certmonger, DNSSEC, application keystores)
+#
+# The host is never changed by this playbook.
+# Review the output before running 03-remediate.yml.
+#
+# Key variables:
+#   pqc_report_dir  where the JSON files are written (under <dir>/remediation/)
+#
+# Example:
+#   ansible-playbook playbooks/02-assess.yml
+
+- ansible.builtin.import_playbook: pqc.ansible.report_scanned_assets
