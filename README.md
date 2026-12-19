@@ -47,6 +47,11 @@ The scan writes one CycloneDX CBOM per host and an HTML fleet report under `/tmp
 The `ansible-navigator.yml` mounts that path into the container so reports are available on
 the host after the run.
 
+> **AAP Controller note:** When running on AAP Controller, the EE container is ephemeral and
+> `/tmp/pqc-reports` is deleted when the job ends. Set `pqc_report_host` to a persistent
+> inventory host before submitting jobs to Controller, or all scan evidence is lost.
+> See the [runbook](docs/runbook.md) for setup steps.
+
 ## Playbooks
 
 | Playbook | What it does |
@@ -143,6 +148,30 @@ The `roles/` directory is a placeholder for future custom roles not yet in `pqc.
 such as JBoss EAP, JWS, JBCS Apache httpd, database, or network device discovery and
 remediation. See the upstream
 [open issues](https://github.com/ansible-tmm/pqc.ansible/issues) for the roadmap.
+
+## Documentation
+
+| Doc | Purpose |
+|-----|---------|
+| [docs/runbook.md](docs/runbook.md) | Step-by-step operational guide |
+| [docs/delivery-guide.md](docs/delivery-guide.md) | End-to-end delivery guide for associates |
+| [docs/engagement-reference.md](docs/engagement-reference.md) | Deep-dive capability and gap reference |
+| [github-issue-rfe.md](github-issue-rfe.md) | Draft RFE for upstream pqc.ansible gaps |
+
+## Resources
+
+| Resource | URL |
+|----------|-----|
+| Upstream collection | https://github.com/ansible-tmm/pqc.ansible |
+| Implementation guide | https://ansible-tmm.github.io/solution-guides/README-PQC-Discovery |
+| Blog: Automate PQC discovery and remediation with Ansible | https://www.redhat.com/en/blog/automate-pqc-discovery-remediation-ansible |
+| Blog: Crypto-agility practical steps | https://www.redhat.com/en/blog/crypto-agility-practical-steps-deploying-post-quantum-cryptography |
+| Red Hat PQC readiness portal | https://access.redhat.com/security/pqc |
+| Red Hat PQC overview | https://www.redhat.com/en/topics/security/post-quantum-cryptography |
+| 4 steps to prepare for PQC (checklist) | https://www.redhat.com/en/resources/4-steps-prepare-post-quantum-cryptography-checklist |
+| Red Hat Consulting: Navigate quantum-safe cryptography | https://www.redhat.com/en/resources/navigate-quantum-safe-cryptography-overview |
+| Press release: No-Cost PQC Readiness Review | https://www.redhat.com/en/about/press-releases/red-hat-launches-no-cost-post-quantum-cryptography-readiness-review-helping-organizations-assess-emerging-quantum-threats |
+| Schedule a no-cost PQC Readiness Review | https://www.redhat.com/en/engage/assess-pqc-readiness |
 
 ## Upstream collection
 
